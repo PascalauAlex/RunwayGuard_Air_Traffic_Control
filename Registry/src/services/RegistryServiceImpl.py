@@ -5,6 +5,15 @@ from proto.registry_service_proto import registry_service_pb2_grpc, registry_ser
 
 
 class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
+    """ Implementation of RegistryService,
+            available_methods :
+                Register:
+                     register a new node into node_registry to keep track of all nodes.
+                HearthBeat:
+                    gets a 1-second hearth beat from the node and sets the apropiate status for nodes
+                    witch does not respond in a specified time (2 seconds -> SUSPECT, 5 seconds -> DEAD)
+                    (this approach is really restrictive due to sensitive aviatic domain)
+    """
     def __init__(self, epoch : int = 1):
         self.node_registry : dict[str, NodeStatusEnum] = dict() # For now in memory registry
         self.epoch = epoch

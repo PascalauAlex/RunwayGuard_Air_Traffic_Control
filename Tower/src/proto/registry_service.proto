@@ -1,0 +1,33 @@
+syntax = "proto3";
+package runwayguard;
+
+service RegistryService {
+    rpc Register (TowerInfo) returns (Epoch);
+    rpc HearthBeat (stream HearthBeatRequest) returns (HearthBeatResponse);
+}
+
+
+message TowerInfo {
+   string node_id = 1;
+   string address = 2;
+}
+
+message Epoch {
+  int32 epoch_number = 1;
+}
+
+
+
+enum Status{
+  ALIVE = 0;
+}
+
+message HearthBeatRequest {
+  string node_id = 1;
+  string address = 2;
+  Status status = 3;
+}
+
+message HearthBeatResponse {
+  string akn = 1;
+}

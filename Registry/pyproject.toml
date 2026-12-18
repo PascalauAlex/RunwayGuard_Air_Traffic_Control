@@ -1,0 +1,20 @@
+[project]
+name = "registry"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Alexandru-Marian Pascalau", email = "pascalaualex63@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "grpcio>=1.86.1",
+    "grpcio-tools>=1.86.1",
+]
+
+[project.scripts]
+registry = "registry:main"
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"

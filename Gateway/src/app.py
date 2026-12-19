@@ -1,15 +1,22 @@
 import json
 from contextlib import asynccontextmanager
 
+import grpc.aio
 from fastapi import FastAPI, Response, status
 from datetime import datetime, UTC
+from services.membership_client_service import get_nodes
 
-app = FastAPI(title="Gateway")
 
 @asynccontextmanager
-def lifecycle():
-    pass
+async def lifespan(app :FastAPI):
+    try:
+        nodes = await get_nodes()
+    except grpc.aio.AioRpcError as e:
+        print(e)
+    yield nodes
 
+
+app = FastAPI(title="Gateway",lifespan=lifespan)
 
 
 # Health check for Gateway

@@ -35,7 +35,7 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
 
         # Register the node if is not registered
         new_node = Node(node_id=request.node_id, address=request.address)
-        self.registry[request.node_id] = new_node
+        self.registry.node_registry[request.node_id] = new_node
         return registry_service_pb2.Epoch(self.registry.epoch)
 
 

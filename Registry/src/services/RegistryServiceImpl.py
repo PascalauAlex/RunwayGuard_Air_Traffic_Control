@@ -34,29 +34,26 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
                     self.registry.modify_node_status(node_id=node.node_id,new_status=NodeStatusEnum.ALIVE)
 
         # Register the node if is not registered
-        new_node = Node(node_id=request.node_id, address=request.address)
+        new_node = Node(node_id=request.node_id, address=request.address, last_heartbeat=monotonic())
         self.registry.node_registry[request.node_id] = new_node
         return registry_service_pb2.Epoch(self.registry.epoch)
 
 
 
     def HearthBeat(self, request_iterator, context):
-        start = monotonic()
         for hb in request_iterator:
             hb_time = monotonic()
-            if hb_time - start > 2:
-                print(f"Node {hb.node_id} is suspect elapsed time from last heart beat {hb_time - start}")
-                # If elapsed time from the last hb is more than 2 seconds register it as SUSPECT
-                self.node_registry[hb.node_id] = NodeStatusEnum.SUSPECT
-            if hb_time - start > 5:
-                # TODO : When a node is declared DEAD, inform the gateway, and provide a new NodeList with ALIVE and SUSPECT ones
-                print(f"Node {hb.node_id} is assumed dead")
-                self.node_registry[hb.node_id] = NodeStatusEnum.DEAD
+            node = self.registry.get_node(hb.node_id)
+            elapsed_time = hb_time - node.last_heartbeat
+            node.last_heartbeat = hb_time
+            if elapsed_time > 2.0:
+                print(f"Node {hb.node_id} is suspect elapsed time from last heart beat {elapsed_time}")
+                self.registry.modify_node_status(node_id=node.node_id,new_status=NodeStatusEnum.SUSPECT)
+
         return registry_service_pb2.HearthBeatResponse(akn="akn")
 
 
-    def get_node_registry(self) -> dict:
-        return self.node_registry
+    
 
 
 

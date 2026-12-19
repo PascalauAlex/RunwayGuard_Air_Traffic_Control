@@ -1,3 +1,5 @@
+import time
+
 from models.Registry import Registry
 from proto.membership_proto import membership_pb2_grpc, membership_pb2
 
@@ -8,16 +10,28 @@ class MembershipServiceImpl(membership_pb2_grpc.MembershipServiceServicer):
         self.registry = registry
 
     def ListNodes(self, request, context):
-        print("="*50)
-        print(f"LIST NODES : {request.request}")
+        print("="*100)
+        print("[ListNodes] method called")
         node_registry = self.registry.node_registry
         node_list = list()
         for node in node_registry:
             new_node = membership_pb2.Node(node_id=node_registry[node].node_id, address=node_registry[node].address)
             node_list.append(new_node)
-        print(f"Nodes to be sent to GATEWAY : {node_list}")
-        return membership_pb2.NodeList(node_list)
+        print(f"NODES TO BE SENT: {node_list}")
+        return membership_pb2.NodeList(node_list=node_list)
 
+
+    def WatchMembership(self, request, context):
+        print("[WatchMembership] method called")
+        while True:
+            for node in self.registry.node_registry:
+                node = self.registry.node_registry.get(node)
+                time.sleep(5)
+                yield membership_pb2.MembershipEvent(node=membership_pb2.Node(node_id=node.node_id,
+                                                     address=node.address),
+                                                     event=membership_pb2.EventType.NODE_JOINED,
+                                                     epoch=self.registry.epoch,
+                                                     last_hearth_beat_ms=str(node.last_heartbeat))
 
 
 

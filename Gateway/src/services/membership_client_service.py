@@ -3,19 +3,30 @@ from grpc import aio
 from proto.membership_proto import membership_pb2_grpc, membership_pb2
 from models.Node import NodeModel
 
-async def get_nodes(target : str = "[::]:50051"):
+async def get_nodes(target : str = "[::]:50052"):
     node_list = list()
     async with aio.insecure_channel(target=target) as channel:
         try:
             stub = membership_pb2_grpc.MembershipServiceStub(channel=channel)
-            nodes = await stub.ListNodes(membership_pb2.NodeRequest(request="get_nodes"))
-            for node in nodes:
-                new_node = NodeModel(node_id=node.node_id,address=node.address)
-                node_list.append(new_node)
-            print(f"Discovered nodes : {node_list}")
+            response = await stub.ListNodes(membership_pb2.NodeRequest(request="GATEWAY_API"))
+            for node in response.node_list:
+                node_list.append(node)
+        except grpc.aio.AioRpcError as e:
+            print(e)
+    return node_list
+
+
+async def watch_membership(target : str = "[::]:50052"):
+    async with aio.insecure_channel(target=target) as channel:
+        try:
+            stub = membership_pb2_grpc.MembershipServiceStub(channel=channel)
+            response = stub.WatchMembership(membership_pb2.NodeRequest(request="GATEWAY_API"))
+            async for r in response:
+                print("="*50)
+                print(f"[Node] : {r.node.node_id}|{r.node.address}\n[EventType] : {r.event}\n[Epoch] : {r.epoch}\n[LastHearthBeat] : {r.last_hearth_beat_ms}")
         except grpc.aio.AioRpcError as e:
             print(e.code(), e.details())
-    return node_list
+
 
 
 

@@ -15,9 +15,8 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
                     (this approach is really restrictive due to sensitive aviatic domain)
     """
 
-    def __init__(self, epoch : int = 1):
-        self.registry : Registry  = Registry() # For now in memory registry
-
+    def __init__(self, registry : Registry):
+        self.registry = registry
 
     def Register(self, request, context):
         # Check if the node is already in the registry
@@ -51,6 +50,8 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
                 self.registry.modify_node_status(node_id=node.node_id,new_status=NodeStatusEnum.SUSPECT)
 
         return registry_service_pb2.HearthBeatResponse(akn="akn")
+
+
 
 
     

@@ -1,4 +1,3 @@
-import pytest
 from models.Registry import Registry
 from models.Node import Node
 from models.NodeStatusEnum import NodeStatusEnum

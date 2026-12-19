@@ -1,5 +1,4 @@
 from time import monotonic
-
 import time
 from grpc_server import GrpcServerFactory
 from models.NodeStatusEnum import NodeStatusEnum
@@ -9,6 +8,8 @@ from models.Node import Node
 if __name__ == "__main__":
     # Create a shared registry for all application
     registry = Registry()
+
+    # DEMO NODES
     registry.node_registry["node_1"] = Node(node_id="node_1",
                                             address="localhost:8000",
                                             status=NodeStatusEnum.ALIVE,
@@ -39,7 +40,7 @@ if __name__ == "__main__":
             time.sleep(2)
         except KeyboardInterrupt as e:
             print("[Registry service] is shutting down...")
-            raise KeyboardInterrupt()
+
 
 
 

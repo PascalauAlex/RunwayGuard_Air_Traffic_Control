@@ -1,5 +1,9 @@
+# ======================================================================================================================
+# FASTAPI GATEWAY
+# AUTHOR : PASCALAU ALEXANDRU MARIAN
+# ======================================================================================================================
+
 import json
-import time
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response, status
 from datetime import datetime, UTC

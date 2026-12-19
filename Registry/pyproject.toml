@@ -1,7 +1,7 @@
 [project]
 name = "registry"
 version = "0.1.0"
-description = "Add your description here"
+description = "Node registry service (gRPC) - tine evidenta nodurilor, a statusului lor si a epoch-ului"
 readme = "README.md"
 authors = [
     { name = "Alexandru-Marian Pascalau", email = "pascalaualex63@gmail.com" }
@@ -9,12 +9,21 @@ authors = [
 requires-python = ">=3.14"
 dependencies = [
     "grpcio>=1.86.1",
-    "grpcio-tools>=1.86.1",
+    "protobuf",
 ]
 
-[project.scripts]
-registry = "registry:main"
+[dependency-groups]
+dev = [
+    "grpcio-tools>=1.86.1",
+    "pytest",
+    "pytest-asyncio",
+]
 
-[build-system]
-requires = ["uv_build>=0.12.19,<0.13.0"]
-build-backend = "uv_build"
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+asyncio_mode = "auto"
+addopts = ["--import-mode=importlib"]

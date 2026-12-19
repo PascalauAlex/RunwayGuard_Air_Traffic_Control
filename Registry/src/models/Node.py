@@ -6,4 +6,7 @@ class Node:
     node_id : str
     address : str
     status : NodeStatusEnum = NodeStatusEnum.ALIVE
-    last_heartbeat : int = 0
+    last_heartbeat : float = 0.0
+
+
+

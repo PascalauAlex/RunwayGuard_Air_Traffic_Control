@@ -1,6 +1,7 @@
 from time import monotonic
 from models.NodeStatusEnum import NodeStatusEnum
 from proto.registry_service_proto import registry_service_pb2_grpc, registry_service_pb2
+from models.Registry import Registry
 from models.Node import Node
 
 class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
@@ -15,24 +16,29 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
     """
 
     def __init__(self, epoch : int = 1):
-        self.node_registry : dict[str, NodeStatusEnum] = dict() # For now in memory registry
-        self.epoch = epoch
+        self.registry : Registry  = Registry() # For now in memory registry
+
 
     def Register(self, request, context):
         # Check if the node is already in the registry
-        if self.node_registry.get(request.node_id):
-            print(f"Node {request.node_id} is already registered, with status: {self.node_registry[request.node_id]}")
+        if self.registry.check_node(request.node_id):
+            node = self.registry.get_node(node_id= request.node_id)
+            print(f"Node {node.node_id} is already registered, with status: {node.status}")
             # Check in witch state the node is currently in
-            match self.node_registry[request.node_id]:
+            match node.status:
                 # In case if the node is already ALIVE do nothing pass
                 case NodeStatusEnum.ALIVE:
-                    return registry_service_pb2.Epoch(self.epoch)
+                    return registry_service_pb2.Epoch(self.registry.epoch)
                 case _:
-                    print(f"Node {request.node_id} is now ALIVE again.")
-                    self.node_registry[request.node_id] = NodeStatusEnum.ALIVE
+                    print(f"Node {node.node_id} REJOINED")
+                    self.registry.modify_node_status(node_id=node.node_id,new_status=NodeStatusEnum.ALIVE)
+
         # Register the node if is not registered
-        self.node_registry[request.node_id] = NodeStatusEnum.ALIVE
-        return registry_service_pb2.Epoch(self.epoch)
+        new_node = Node(node_id=request.node_id, address=request.address)
+        self.registry[request.node_id] = new_node
+        return registry_service_pb2.Epoch(self.registry.epoch)
+
+
 
     def HearthBeat(self, request_iterator, context):
         start = monotonic()
@@ -47,6 +53,10 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
                 print(f"Node {hb.node_id} is assumed dead")
                 self.node_registry[hb.node_id] = NodeStatusEnum.DEAD
         return registry_service_pb2.HearthBeatResponse(akn="akn")
+
+
+    def get_node_registry(self) -> dict:
+        return self.node_registry
 
 
 

@@ -1,8 +1,7 @@
 from time import monotonic
-
 from models.NodeStatusEnum import NodeStatusEnum
 from proto.registry_service_proto import registry_service_pb2_grpc, registry_service_pb2
-
+from models.Node import Node
 
 class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
     """ Implementation of RegistryService,
@@ -14,6 +13,7 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
                     witch does not respond in a specified time (2 seconds -> SUSPECT, 5 seconds -> DEAD)
                     (this approach is really restrictive due to sensitive aviatic domain)
     """
+
     def __init__(self, epoch : int = 1):
         self.node_registry : dict[str, NodeStatusEnum] = dict() # For now in memory registry
         self.epoch = epoch
@@ -43,6 +43,7 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
                 # If elapsed time from the last hb is more than 2 seconds register it as SUSPECT
                 self.node_registry[hb.node_id] = NodeStatusEnum.SUSPECT
             if hb_time - start > 5:
+                # TODO : When a node is declared DEAD, inform the gateway, and provide a new NodeList with ALIVE and SUSPECT ones
                 print(f"Node {hb.node_id} is assumed dead")
                 self.node_registry[hb.node_id] = NodeStatusEnum.DEAD
         return registry_service_pb2.HearthBeatResponse(akn="akn")

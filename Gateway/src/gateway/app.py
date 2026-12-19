@@ -1,8 +1,14 @@
 import json
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Response, status
 from datetime import datetime, UTC
 
 app = FastAPI(title="Gateway")
+
+@asynccontextmanager
+def lifecycle():
+    pass
 
 
 

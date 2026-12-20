@@ -1,3 +1,5 @@
+import threading
+from concurrent.futures import thread
 from typing import Literal
 import grpc
 from concurrent import futures
@@ -16,47 +18,43 @@ class GrpcServerFactory:
         self.max_workers = max_workers
         self.service = service
         self.registry = registry
+        self.server = None
 
     def serve(self):
-        server = grpc.server(thread_pool=futures.ThreadPoolExecutor(max_workers=self.max_workers))
+        self.server = grpc.server(thread_pool=futures.ThreadPoolExecutor(max_workers=self.max_workers))
         print(f"Server configured...")
         match self.service:
             case "registry":
                 print(f"STARTING [REGISTER SERVICE] on address {self.target}")
                 print("="*100)
-                self._start_registry_server(server=server)
+                self._start_registry_server()
             case "membership":
                 print(f"STARTING [MEMBERSHIP SERVICE] on address {self.target}")
                 print("=" * 100)
-                self._start_membership_server(server=server)
+                self._start_membership_server(server=self.server)
 
-    def stop(self, grace: float | None, server) -> None:
-        server.stop(grace).wait()
+    def stop(self, grace: float | None) -> threading.Event:
+        return self.server.stop(grace)
 
-    def _start_registry_server(self, server):
+    def _start_registry_server(self):
         try:
-            registry_service_pb2_grpc.add_RegistryServiceServicer_to_server(servicer=RegistryServiceImpl(registry=self.registry), server=server)
-            server.add_insecure_port(address=self.target)
-            server.start()
+            registry_service_pb2_grpc.add_RegistryServiceServicer_to_server(servicer=RegistryServiceImpl(registry=self.registry), server=self.server)
+            self.server.add_insecure_port(address=self.target)
+            self.server.start()
             print(f"[REGISTRY SERVICE] started on address: {self.target}")
-            server.wait_for_termination()
         except grpc.RpcError as e:
             print(e)
-        finally:
-            self.stop(server=server,grace=2.0)
 
 
-    def _start_membership_server(self, server):
+
+    def _start_membership_server(self):
         try:
             membership_pb2_grpc.add_MembershipServiceServicer_to_server(servicer=MembershipServiceImpl(registry=self.registry), server=server)
-            server.add_insecure_port(address=self.target)
-            server.start()
+            self.server.add_insecure_port(address=self.target)
+            self.server.start()
             print(f"[MEMBERSHIP SERVICE] started on address : {self.target}")
-            server.wait_for_termination()
         except grpc.RpcError as e:
             print(e)
-        finally:
-            self.stop(server=server,grace=2.0)
 
 
 

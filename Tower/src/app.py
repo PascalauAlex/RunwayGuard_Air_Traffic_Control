@@ -1,5 +1,5 @@
 import threading
-import time
+
 
 from models.tower import Tower
 from services.register_service import register_tower

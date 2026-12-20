@@ -33,7 +33,7 @@ if __name__ == "__main__":
     # # This servicer communicates with Gateway via two methods
     # # ListNodes -> sends a list of available nodes for routing one time at startup
     # # WatchMembership -> sends a status of the nodes via a stream
-    # grpc_membership_sever = GrpcServerFactory(target="[::]:50052", max_workers=10, service="membership", registry= registry)
+    grpc_membership_sever = GrpcServerFactory(target="[::]:50052", max_workers=10, service="membership", registry= registry)
 
     shutdown_event = threading.Event()
 
@@ -47,7 +47,7 @@ if __name__ == "__main__":
 
 
     grpc_registry_server.serve()
-    #grpc_membership_sever.serve()
+    grpc_membership_sever.serve()
 
 
     shutdown_event.wait()

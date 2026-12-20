@@ -2,7 +2,7 @@
 # FASTAPI GATEWAY
 # AUTHOR : PASCALAU ALEXANDRU MARIAN
 # ======================================================================================================================
-
+import asyncio
 import json
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response, status
@@ -16,6 +16,7 @@ async def lifespan(app :FastAPI):
     print(f"Discovered : {len(nodes)} nodes.\n")
     for n in nodes:
         print(f"{n}")
+    asyncio.create_task(watch_membership())
     yield
 
 

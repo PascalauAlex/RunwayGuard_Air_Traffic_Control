@@ -38,7 +38,6 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
         return registry_service_pb2.Epoch(epoch_number=self.registry.epoch)
 
 
-
     def HearthBeat(self, request_iterator, context):
         for hb in request_iterator:
             hb_time = monotonic()
@@ -50,7 +49,8 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
 
             if elapsed > 2.0:
                 print(f"Node {hb.node_id} is suspect elapsed time from last heart beat {elapsed}")
-                self.registry.modify_node_status(node_id=hb.node_id,new_status=NodeStatusEnum.SUSPECT)
+                self.registry.modify_node_status(node_id=hb.node_id,
+                                                 new_status=NodeStatusEnum.SUSPECT)
 
         return registry_service_pb2.HearthBeatResponse(akn="akn")
 

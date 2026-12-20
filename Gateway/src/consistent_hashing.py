@@ -1,5 +1,51 @@
+import bisect
 
 
+class ConsistentHashRing:
+    def __init__(self, count=3):
+        if count <= 0:
+            raise ValueError('Virtual node count must be positive')
+        self.virtual_nodes = count
+        self.ring = []
+        self.servers = set()
+        self.node_map = {}
 
-class ConsistentHashing:
-    pass
+    @staticmethod
+    def get_hash(value):
+        result = 14695981039346656037
+        for ch in value:
+            result ^= ord(ch)
+            result *= 1099511628211
+        return result
+
+    @staticmethod
+    def replica_id(server, index):
+        return f'{len(server)}:{server}:{index}'
+
+    def add_server(self, server):
+        if server in self.servers:
+            return
+        self.servers.add(server)
+        for i in range(self.virtual_nodes):
+            id = self.replica_id(server, i)
+            hash_value = self.get_hash(id)
+            bisect.insort(self.ring, (hash_value, id))
+            self.node_map[id] = server
+
+    def remove_server(self, server):
+        if server not in self.servers:
+            return
+        self.servers.remove(server)
+        for i in range(self.virtual_nodes):
+            id = self.replica_id(server, i)
+            if id in self.node_map:
+                hash_value = self.get_hash(id)
+                self.ring.remove((hash_value, id))
+                del self.node_map[id]
+
+    def get_server(self, key):
+        if not self.ring:
+            return ''
+        hash_value = self.get_hash(key)
+        idx = bisect.bisect(self.ring, (hash_value, ''))-1
+        return self.node_map[self.ring[idx][1]]

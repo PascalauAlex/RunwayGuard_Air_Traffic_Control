@@ -42,3 +42,27 @@ class Registry:
             if node is None or node.status == new_status:
                 return
             node.status = new_status
+
+    def record_heartbeat(self,node_id : str, now: float) -> float | None:
+        with self._lock:
+            node = self.get_node(node_id=node_id)
+            if node is None:
+                return None
+            elapsed = now - node.last_heartbeat
+            node.last_heartbeat = now
+            return elapsed
+
+    def empty_node_registry(self) -> bool:
+        with self._lock:
+            return len(self.node_registry) < 1
+
+    def get_all_alive_nodes(self):
+        with self._lock:
+            if self.empty_node_registry():
+                return None
+            alive_nodes : list[Node] = []
+            for node in self.node_registry.values():
+                if node.status == NodeStatusEnum.ALIVE:
+                    alive_nodes.append(node)
+            return alive_nodes
+

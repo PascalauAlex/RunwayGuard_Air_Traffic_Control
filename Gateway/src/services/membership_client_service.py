@@ -1,9 +1,10 @@
 import grpc.aio
 from grpc import aio
 from proto.membership_proto import membership_pb2_grpc, membership_pb2
-from models.Node import NodeModel
 
-async def get_nodes(target : str = "[::]:50052"):
+
+async def get_nodes(target : str = "[::]:50051"):
+    """ At startup get all nodes that are kept in registry and available """
     node_list = list()
     async with aio.insecure_channel(target=target) as channel:
         try:
@@ -17,6 +18,7 @@ async def get_nodes(target : str = "[::]:50052"):
 
 
 async def watch_membership(target : str = "[::]:50052"):
+    """ Continuous stream from server providing events regarding Nodes """
     async with aio.insecure_channel(target=target) as channel:
         try:
             stub = membership_pb2_grpc.MembershipServiceStub(channel=channel)

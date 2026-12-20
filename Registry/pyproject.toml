@@ -17,6 +17,7 @@ dev = [
     "grpcio-tools>=1.86.1",
     "pytest",
     "pytest-asyncio",
+    "types-grpcio>=1.86.1.20261217",
 ]
 
 [tool.uv]

@@ -14,3 +14,13 @@ dependencies = [
 
 [tool.uv]
 package = false
+
+[tool.uv.workspace]
+members = [
+    "src/models",
+]
+
+[dependency-groups]
+dev = [
+    "types-grpcio>=1.86.1.20261217",
+]

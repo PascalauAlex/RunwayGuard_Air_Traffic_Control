@@ -30,7 +30,8 @@ class GrpcServerFactory:
                 print("=" * 100)
                 self._start_membership_server(server=server)
 
-
+    def stop(self, grace: float | None, server) -> None:
+        server.stop(grace).wait()
 
     def _start_registry_server(self, server):
         try:
@@ -41,6 +42,9 @@ class GrpcServerFactory:
             server.wait_for_termination()
         except grpc.RpcError as e:
             print(e)
+        finally:
+            self.stop(server=server,grace=2.0)
+
 
     def _start_membership_server(self, server):
         try:
@@ -51,6 +55,8 @@ class GrpcServerFactory:
             server.wait_for_termination()
         except grpc.RpcError as e:
             print(e)
+        finally:
+            self.stop(server=server,grace=2.0)
 
 
 

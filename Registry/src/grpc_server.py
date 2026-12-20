@@ -1,5 +1,4 @@
 import threading
-from concurrent.futures import thread
 from typing import Literal
 import grpc
 from concurrent import futures
@@ -31,7 +30,7 @@ class GrpcServerFactory:
             case "membership":
                 print(f"STARTING [MEMBERSHIP SERVICE] on address {self.target}")
                 print("=" * 100)
-                self._start_membership_server(server=self.server)
+                self._start_membership_server()
 
     def stop(self, grace: float | None) -> threading.Event:
         return self.server.stop(grace)
@@ -49,7 +48,7 @@ class GrpcServerFactory:
 
     def _start_membership_server(self):
         try:
-            membership_pb2_grpc.add_MembershipServiceServicer_to_server(servicer=MembershipServiceImpl(registry=self.registry), server=server)
+            membership_pb2_grpc.add_MembershipServiceServicer_to_server(servicer=MembershipServiceImpl(registry=self.registry), server=self.server)
             self.server.add_insecure_port(address=self.target)
             self.server.start()
             print(f"[MEMBERSHIP SERVICE] started on address : {self.target}")

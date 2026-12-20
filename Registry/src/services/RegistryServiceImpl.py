@@ -1,3 +1,4 @@
+import grpc
 from time import monotonic
 from models.NodeStatusEnum import NodeStatusEnum
 from proto.registry_service_proto import registry_service_pb2_grpc, registry_service_pb2
@@ -19,22 +20,21 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
         self.registry = registry
 
     def Register(self, request, context):
-        # Check if the node is already in the registry
-        if self.registry.check_node(request.node_id):
-            node = self.registry.get_node(node_id= request.node_id)
-            print(f"Node {node.node_id} is already registered, with status: {node.status}")
-            # Check in witch state the node is currently in
-            match node.status:
-                # In case if the node is already ALIVE do nothing pass
-                case NodeStatusEnum.ALIVE:
-                    return registry_service_pb2.Epoch(self.registry.epoch)
-                case _:
-                    print(f"Node {node.node_id} REJOINED")
-                    self.registry.modify_node_status(node_id=node.node_id,new_status=NodeStatusEnum.ALIVE)
+        node = self.registry.get_node(request.node_id)
 
+        # If already registered and alive -> nothing to do
+        if node is not None and node.status == NodeStatusEnum.ALIVE:
+            print(f"Node {node.node_id} is already registered and ALIVE")
+            return registry_service_pb2.Epoch(epoch_number=self.registry.epoch)
+        if node is not None:
+            print(f"Node {node.node_id} REJOINED (was {node.status})")
         # Register the node if is not registered
-        new_node = Node(node_id=request.node_id, address=request.address, last_heartbeat=monotonic())
-        self.registry.node_registry[request.node_id] = new_node
+        self.registry.add_node(
+            Node(node_id=request.node_id,
+                 address=request.address,
+                 status=NodeStatusEnum.ALIVE,
+                 last_heartbeat=monotonic())
+        )
         return registry_service_pb2.Epoch(self.registry.epoch)
 
 
@@ -42,12 +42,15 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
     def HearthBeat(self, request_iterator, context):
         for hb in request_iterator:
             hb_time = monotonic()
-            node = self.registry.get_node(hb.node_id)
-            elapsed_time = hb_time - node.last_heartbeat
-            node.last_heartbeat = hb_time
-            if elapsed_time > 2.0:
-                print(f"Node {hb.node_id} is suspect elapsed time from last heart beat {elapsed_time}")
-                self.registry.modify_node_status(node_id=node.node_id,new_status=NodeStatusEnum.SUSPECT)
+            elapsed = self.registry.record_heartbeat(node_id=hb.node_id, now=monotonic())
+
+            if elapsed is None:
+                # abort() raises, so the loop stops here
+                context.abort(grpc.StatusCode.NOT_FOUND, f"Node {hb.node_id} is not registered")
+
+            if elapsed > 2.0:
+                print(f"Node {hb.node_id} is suspect elapsed time from last heart beat {elapsed}")
+                self.registry.modify_node_status(node_id=hb.node_id,new_status=NodeStatusEnum.SUSPECT)
 
         return registry_service_pb2.HearthBeatResponse(akn="akn")
 

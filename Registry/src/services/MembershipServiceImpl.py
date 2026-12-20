@@ -14,7 +14,8 @@ class MembershipServiceImpl(membership_pb2_grpc.MembershipServiceServicer):
         print("[ListNodes] method called")
         node_registry = self.registry.node_registry
         node_list = list()
-        for node in node_registry:
+        alive_nodes = self.registry.get_all_alive_nodes()
+        for node in alive_nodes:
             new_node = membership_pb2.Node(node_id=node_registry[node].node_id, address=node_registry[node].address)
             node_list.append(new_node)
         print(f"NODES TO BE SENT: {node_list}")

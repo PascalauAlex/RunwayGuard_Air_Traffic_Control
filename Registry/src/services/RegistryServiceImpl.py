@@ -35,7 +35,7 @@ class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
                  status=NodeStatusEnum.ALIVE,
                  last_heartbeat=monotonic())
         )
-        return registry_service_pb2.Epoch(self.registry.epoch)
+        return registry_service_pb2.Epoch(epoch_number=self.registry.epoch)
 
 
 

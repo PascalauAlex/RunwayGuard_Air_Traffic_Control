@@ -2,25 +2,30 @@ import bisect
 
 
 class ConsistentHashRing:
-    def __init__(self, count=3):
+    def __init__(self, count : int = 3):
         if count <= 0:
-            raise ValueError('Virtual node count must be positive')
+            raise ValueError("Virtual node count must be positive")
         self.virtual_nodes = count
-        self.ring = []
+        self.ring = [] # ordered list by hash
         self.servers = set()
         self.node_map = {}
 
+
+    # TODO : Implement the hash function with SHA-256 for better load distribution between nodes
     @staticmethod
-    def get_hash(value):
+    def get_hash(value : str):
+        """ FNV-1a hash """
         result = 14695981039346656037
         for ch in value:
             result ^= ord(ch)
             result *= 1099511628211
-        return result
+        return result % 2 ** 64 # Limiting number of possible values
+
 
     @staticmethod
     def replica_id(server, index):
-        return f'{len(server)}:{server}:{index}'
+        return f"{len(server)}:{server}:{index}" # Returns a string containing the length of a number
+
 
     def add_server(self, server):
         if server in self.servers:
@@ -45,7 +50,7 @@ class ConsistentHashRing:
 
     def get_server(self, key):
         if not self.ring:
-            return ''
+            return ""
         hash_value = self.get_hash(key)
-        idx = bisect.bisect(self.ring, (hash_value, ''))-1
+        idx = bisect.bisect(self.ring, (hash_value, "")) - 1
         return self.node_map[self.ring[idx][1]]

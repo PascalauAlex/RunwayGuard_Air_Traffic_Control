@@ -5,7 +5,7 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Response, status
+from fastapi import FastAPI, Response, status, Depends
 from datetime import datetime, UTC
 from services.membership_client_service import get_nodes, watch_membership
 
@@ -18,6 +18,7 @@ async def lifespan(app :FastAPI):
         print(f"{n}")
     asyncio.create_task(watch_membership())
     yield
+
 
 
 app = FastAPI(title="Gateway",lifespan=lifespan)

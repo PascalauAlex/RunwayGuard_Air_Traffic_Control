@@ -54,3 +54,16 @@ class ConsistentHashRing:
         hash_value = self.get_hash(key)
         idx = bisect.bisect(self.ring, (hash_value, "")) - 1
         return self.node_map[self.ring[idx][1]]
+
+    def register_all_nodes(self, nodes ):
+        if len(nodes) == 0:
+            raise ValueError("No nodes to be registered")
+        for node in nodes:
+            server = node.node_id
+            self.add_server(server=server)
+            print(f"Node : {server} was registered into the ring")
+
+    def get_registered_servers(self):
+        if not self.servers:
+            return None
+        return self.servers

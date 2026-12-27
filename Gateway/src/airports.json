@@ -1,0 +1,98 @@
+{
+  "airports": [
+    {
+      "icao_code": "LRCL",
+      "iata_code": "CLJ",
+      "name": "Avram Iancu Cluj International Airport",
+      "serves": "Cluj-Napoca, Romania",
+      "location": "Someșeni, Cluj-Napoca, Romania",
+      "coordinates": {
+        "latitude": 46.78917,
+        "longitude": 23.69222
+      },
+      "elevation_ft": 1039,
+      "runways": [
+        {
+          "name": "07/25",
+          "surface": "concrete"
+        }
+      ]
+    },
+    {
+      "icao_code": "LROP",
+      "iata_code": "OTP",
+      "name": "Bucharest Henri Coandă International Airport",
+      "serves": "Bucharest, Romania",
+      "location": "Otopeni, Ilfov County, Romania",
+      "coordinates": {
+        "latitude": 44.57111,
+        "longitude": 26.08500
+      },
+      "elevation_ft": 314,
+      "runways": [
+        {
+          "name": "08R/26L",
+          "surface": "concrete"
+        },
+        {
+          "name": "08L/26R",
+          "surface": "concrete"
+        }
+      ]
+    },
+    {
+      "icao_code": "LRTR",
+      "iata_code": "TSR",
+      "name": "Timișoara Traian Vuia International Airport",
+      "serves": "Timișoara, Romania",
+      "location": "Ghiroda, Timiș County, Romania",
+      "coordinates": {
+        "latitude": 45.80967,
+        "longitude": 21.33783
+      },
+      "elevation_ft": 348,
+      "runways": [
+        {
+          "name": "11/29",
+          "surface": "asphalt"
+        }
+      ]
+    },
+    {
+      "icao_code": "LRIA",
+      "iata_code": "IAS",
+      "name": "Iași International Airport",
+      "serves": "Iași, Romania",
+      "location": "Iași, Iași County, Romania",
+      "coordinates": {
+        "latitude": 47.18033,
+        "longitude": 27.62083
+      },
+      "elevation_ft": 411,
+      "runways": [
+        {
+          "name": "14/32",
+          "surface": "asphalt"
+        }
+      ]
+    },
+    {
+      "icao_code": "LRSB",
+      "iata_code": "SBZ",
+      "name": "Sibiu International Airport",
+      "serves": "Sibiu, Romania",
+      "location": "Sibiu, Sibiu County, Romania",
+      "coordinates": {
+        "latitude": 45.78583,
+        "longitude": 24.08556
+      },
+      "elevation_ft": 1520,
+      "runways": [
+        {
+          "name": "09/27",
+          "surface": "concrete"
+        }
+      ]
+    }
+  ]
+}

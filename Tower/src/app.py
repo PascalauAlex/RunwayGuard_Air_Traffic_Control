@@ -7,12 +7,12 @@ from services.hearthbeat_service import send_heartbeat
 
 if __name__ == "__main__":
     tower = Tower(node_id="node_3",address="localhost:5000")
-    register_tower(tower=tower,target="[::]:50051")
+    register_tower(tower=tower,target="localhost:50051")
     print("Hearth beat service...")
     stop_event = threading.Event()
     worker = threading.Thread(
         target=send_heartbeat,
-        args=(tower,"[::]:50051",stop_event)
+        args=(tower,"localhost:50051",stop_event)
     )
     worker.start()
 

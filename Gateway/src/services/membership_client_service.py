@@ -31,11 +31,11 @@ async def watch_membership(consistent_ring : ConsistentHashRing, target : str = 
                 print(f"[Node] : {r.node.node_id}|{r.node.address}\n[EventType] : {r.event}\n[Epoch] : {r.epoch}\n[LastHearthBeat] : {r.last_hearth_beat_ms}")
 
                 # If the node event is NODE_DEAD, remove the node from the ring
-                if r.node.event == membership_pb2.EventType.NODE_DEAD:
-                    consistent_ring.remove_server(server=r.node.node_id)
-                # If the node event is NODE_RECOVERED, add the new node to the ring
-                if r.node.event == membership_pb2.EventType.NODE_RECOVERED:
-                    consistent_ring.add_server(server=r.node.node_id)
+                # if r.node.event == membership_pb2.EventType.NODE_DEAD:
+                #     consistent_ring.remove_server(server=r.node.node_id)
+                # # If the node event is NODE_RECOVERED, add the new node to the ring
+                # if r.node.event == membership_pb2.EventType.NODE_RECOVERED:
+                #     consistent_ring.add_server(server=r.node.node_id)
 
         except grpc.aio.AioRpcError as e:
             print("WATCH MEMBERSHIP ERROR")

@@ -13,11 +13,11 @@ class ClearanceService:
         return self.consistent_ring.get_registered_servers()
 
 
-    def get_clearance(self):
+    async def get_clearance(self):
         servers = self._get_servers_from_ring()
         if servers is None:
             print(f"Clearance could not be processed, there's no servers into the ring.")
-            return False
+            return
 
 
 

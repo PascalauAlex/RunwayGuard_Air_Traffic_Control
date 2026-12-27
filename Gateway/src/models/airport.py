@@ -1,15 +1,15 @@
-from typing import Annotated
-
-from pydantic import BaseModel, Field
-
+from pydantic import BaseModel
 from dto.coordinates import Coordinates
-
+from models.runway import Runway
 
 class Airport(BaseModel):
     icao_code : str = ""
     iata_code : str = ""
     name : str = ""
-    coordinates : Coordinates = Field(title="Airport Coordinates")
-
+    serves : str = ""
+    location : str = ""
+    coordinates : Coordinates
+    elevation_ft : float | int = 0.0
+    runways : list[Runway]
 
 

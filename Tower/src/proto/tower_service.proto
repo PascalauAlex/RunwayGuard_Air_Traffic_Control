@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+service TowerService {
+  rpc AssignAirports (AirportList) returns (AssignAirportsConfirmation);
+//  rpc RequestClearance () returns ();
+//  rpc EnterRunway () returns ();
+//  rpc ReleaseRunway () returns ();
+}
+
+message Coordinates {
+  float latitude = 1;
+  float longitude = 2;
+}
+
+message Runway {
+  string name = 1;
+  string surface = 2;
+}
+
+message Airport {
+  string icao_code = 1;
+  string iata_code = 2;
+  string name = 3;
+  string serves = 4;
+  string location = 5;
+  Coordinates coordinates = 6;
+  float elevation_ft = 7;
+  repeated Runway runways = 8;
+}
+
+
+message AirportList {
+  string node_id = 1;
+  repeated Airport airport_list = 2;
+}
+
+message AssignAirportsConfirmation {
+  string akn = 1;
+}

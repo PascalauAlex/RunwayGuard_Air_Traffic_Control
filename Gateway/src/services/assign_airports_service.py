@@ -59,7 +59,7 @@ class AssignAirportsService(tower_service_pb2_grpc.TowerServiceServicer):
             )
 
 
-async def assign_airports_service(
+async def assign_airports_grpc_server(
     airports: list[Airport],
     consistent_ring: ConsistentHashRing,
     target: str = "localhost:50056",

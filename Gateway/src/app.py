@@ -5,28 +5,29 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Response, status, Depends
+from fastapi import FastAPI, Response, status
 from datetime import datetime, UTC
 from consistent_hashing import ConsistentHashRing
 from dto.request_clearance import ClearanceRequest
 from models.airport import Airport
+from services.assign_airports_service import assign_airports_grpc_server
+from services import assign_airports_service
 from services.clearance_service import ClearanceService
 from services.membership_client_service import get_nodes, watch_membership
 from pathlib import Path
+from services.assign_airports_service import assign_airports_grpc_server
 
 CURRENT_DIRECTORY = Path(__file__).resolve().parent
 airport_config_files = CURRENT_DIRECTORY / "airports.json"
 
 
-def get_airports_from_config():
-     with open(airport_config_files,"r") as file:
-        airports =  json.load(file)
-     return airports
-
+    with open(airport_config_files, "r") as file:
+        airports = json.load(file)
+    return airports
 
 
 @asynccontextmanager
-async def lifespan(app :FastAPI):
+async def lifespan(app: FastAPI):
     # Get the available nodes from registry
     # One time request, gRPC method call used for discovering available nodes
     nodes = await get_nodes()
@@ -38,12 +39,10 @@ async def lifespan(app :FastAPI):
     try:
         # Try to register all discovered nodes into the consisten hash ring
         consistent_hash_ring.register_all_nodes(nodes)
-        print("="*50)
+        print("=" * 50)
         print("\n All nodes were registered in the [HASH RING]")
     except ValueError as err:
         print(err)
-
-
 
     # Create an async task to watch the node membership from the registry
     # This method will act on the consistent hash ring depending on event types
@@ -59,28 +58,31 @@ async def lifespan(app :FastAPI):
 
     # ====================================================================================================
     # ASSIGN AIRPORT TO NODES
+    try:
+      await assign_airports_grpc_server(
+        airports=airports, consistent_ring=consistent_hash_ring
+      )
+    except RpcError as err:
+        print(err)
 
 
-
-
-
-    yield
-
-
-app = FastAPI(title="Gateway",lifespan=lifespan)
+app = FastAPI(title="Gateway", lifespan=lifespan)
 
 
 # Health check for Gateway
-@app.get("/health",
-        status_code=status.HTTP_200_OK,
-        description="Health check for the API GATEWAY")
+@app.get(
+    "/health",
+    status_code=status.HTTP_200_OK,
+    description="Health check for the API GATEWAY",
+)
 async def health_check():
-    payload = {
-        "status":"healthy",
-        "timestamp": str(datetime.now(tz=UTC))
-    }
+    payload = {"status": "healthy", "timestamp": str(datetime.now(tz=UTC))}
     payload = json.dumps(payload)
-    return Response(content=payload, status_code=status.HTTP_200_OK, headers={"Content-Type":"application/json"})
+    return Response(
+        content=payload,
+        status_code=status.HTTP_200_OK,
+        headers={"Content-Type": "application/json"},
+    )
 
 
 @app.get("/airports")
@@ -89,18 +91,15 @@ async def get_airports():
     return airports
 
 
-@app.get("/get-clearence",
-        description="Get clearance endpoint, responsible for "
-                    "routing the departure request, "
-                    "for a specific aircraft and airport information.")
+@app.get(
+    "/get-clearence",
+    description="Get clearance endpoint, responsible for "
+    "routing the departure request, "
+    "for a specific aircraft and airport information.",
+)
 async def get_clearance(clearance_request: ClearanceRequest):
     aircraft = clearance_request.aircraft
     airport = clearance_request.airport
     clearance_service = ClearanceService(aircraft=aircraft, airport=airport)
     clearance_response = clearance_service.get_clearance()
-
-
-
-
-
 

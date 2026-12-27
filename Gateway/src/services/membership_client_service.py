@@ -1,8 +1,7 @@
-from queue import PriorityQueue
-from tarfile import REGULAR_TYPES
-
 import grpc.aio
 from grpc import aio
+
+from consistent_hashing import ConsistentHashRing
 from proto.membership_proto import membership_pb2_grpc, membership_pb2
 
 
@@ -21,7 +20,7 @@ async def get_nodes(target : str = "localhost:50052"):
     return node_list
 
 
-async def watch_membership(target : str = "localhost:50052"):
+async def watch_membership(consistent_ring : ConsistentHashRing, target : str = "localhost:50052"):
     """ Continuous stream from server providing events regarding Nodes """
     async with aio.insecure_channel(target=target) as channel:
         try:
@@ -30,6 +29,13 @@ async def watch_membership(target : str = "localhost:50052"):
             async for r in response:
                 print("="*50)
                 print(f"[Node] : {r.node.node_id}|{r.node.address}\n[EventType] : {r.event}\n[Epoch] : {r.epoch}\n[LastHearthBeat] : {r.last_hearth_beat_ms}")
+
+                # If the node event is NODE_DEAD, remove the node from the ring
+                if r.node.event == membership_pb2.EventType.NODE_DEAD:
+                    consistent_ring.remove_server(server=r.node.node_id)
+                # If the node event is NODE_RECOVERED, add the new node to the ring
+                if r.node.event == membership_pb2.EventType.NODE_RECOVERED:
+                    consistent_ring.add_server(server=r.node.node_id)
 
         except grpc.aio.AioRpcError as e:
             print("WATCH MEMBERSHIP ERROR")

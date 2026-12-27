@@ -7,6 +7,9 @@ import json
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response, status
 from datetime import datetime, UTC
+
+from grpc import RpcError
+
 from consistent_hashing import ConsistentHashRing
 from dto.request_clearance import ClearanceRequest
 from models.airport import Airport
@@ -20,7 +23,7 @@ from services.assign_airports_service import assign_airports_grpc_server
 CURRENT_DIRECTORY = Path(__file__).resolve().parent
 airport_config_files = CURRENT_DIRECTORY / "airports.json"
 
-
+def get_airports_from_config():
     with open(airport_config_files, "r") as file:
         airports = json.load(file)
     return airports

@@ -5,7 +5,7 @@
       <sourceFolder url="file://$MODULE_DIR$/Tower/src" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/Tower/.venv" />
     </content>
-    <orderEntry type="jdk" jdkName="~/Projects/RunwayGuard/Tower/.venv" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="~\Projects\RunwayGuard_Air_Traffic_Control\Tower\.venv" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>

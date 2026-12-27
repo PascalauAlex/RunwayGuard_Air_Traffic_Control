@@ -3,9 +3,10 @@
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$/Gateway">
       <sourceFolder url="file://$MODULE_DIR$/Gateway/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/gateway" isTestSource="false" />
       <excludeFolder url="file://$MODULE_DIR$/Gateway/.venv" />
     </content>
-    <orderEntry type="jdk" jdkName="~/Projects/RunwayGuard/Gateway/.venv" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="~\Projects\RunwayGuard_Air_Traffic_Control\Gateway\.venv" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>

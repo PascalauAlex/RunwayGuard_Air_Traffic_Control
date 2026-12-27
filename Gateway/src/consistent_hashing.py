@@ -22,6 +22,7 @@ class ConsistentHashRing:
         return result % 2 ** 64 # Limiting number of possible values
 
 
+
     @staticmethod
     def replica_id(server, index):
         return f"{len(server)}:{server}:{index}" # Returns a string containing the length of a number

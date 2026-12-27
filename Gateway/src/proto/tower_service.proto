@@ -30,7 +30,8 @@ message Airport {
 
 
 message AirportList {
-  repeated Airport airport_list = 1;
+  string node_id = 1;
+  repeated Airport airport_list = 2;
 }
 
 message AssignAirportsConfirmation {

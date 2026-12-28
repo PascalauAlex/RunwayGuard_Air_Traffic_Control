@@ -12,7 +12,7 @@ if __name__ == "__main__":
     stop_event = threading.Event()
     worker = threading.Thread(
         target=send_heartbeat,
-        args=(tower,"localhost:50051",stop_event)
+        args=(tower,"localhost:50054",stop_event)
     )
     worker.start()
 

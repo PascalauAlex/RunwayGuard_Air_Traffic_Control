@@ -12,6 +12,7 @@ dependencies = [
     "grpcio",
     "grpcio-tools>=1.86.1",
     "pydantic>=2.14.4",
+    "pytest>=9.2.0",
 ]
 
 [dependency-groups]

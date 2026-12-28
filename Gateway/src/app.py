@@ -7,7 +7,7 @@ import json
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response, status
 from datetime import datetime, UTC
-
+from models.node import Node
 from grpc import RpcError
 
 from consistent_hashing import ConsistentHashRing
@@ -35,8 +35,13 @@ async def lifespan(app: FastAPI):
     # One time request, gRPC method call used for discovering available nodes
     nodes = await get_nodes()
     print(f"Discovered : {len(nodes)} nodes.\n")
+    # Create a node list
+    # TODO : Keep track and update everywhere this node_list
+    node_list = []
     for n in nodes:
+        node_list.append(Node(node_id=n.node_id,address=n.address))
         print(f"{n}")
+
     # Instantiate a global consistent hash ring, witch will be used across all components
     consistent_hash_ring = ConsistentHashRing()
     try:

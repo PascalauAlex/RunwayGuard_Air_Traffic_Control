@@ -1,0 +1,15 @@
+components:
+  gateway:
+    port : 8000
+
+  registry:
+    port: 8001
+
+  tower_1:
+    port: 8002
+
+  tower_2:
+    port: 8003
+
+  tower_3:
+    port: 80004

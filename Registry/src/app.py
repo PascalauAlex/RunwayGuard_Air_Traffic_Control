@@ -44,7 +44,8 @@ if __name__ == "__main__":
     signal.signal(signal.SIGINT, handle_shutdown) # Ctrl+C
     signal.signal(signal.SIGTERM, handle_shutdown) # docker stop / kill
 
-
+    # TODO : Create a worker witch check the registry and declare a node dead when the elapsed time is bigger than supported one on response
+    
 
     grpc_registry_server.serve()
     grpc_membership_sever.serve()

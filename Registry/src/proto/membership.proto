@@ -26,6 +26,7 @@ enum EventType {
   NODE_SUSPECT = 1;
   NODE_RECOVERED = 2;
   NODE_DEAD = 3;
+  NODE_ALIVE = 4;
 }
 
 message MembershipEvent {

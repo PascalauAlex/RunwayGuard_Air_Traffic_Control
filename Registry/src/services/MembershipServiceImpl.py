@@ -1,8 +1,17 @@
+from enum import Enum
+
 import time
 
 from models.Registry import Registry
 from proto.membership_proto import membership_pb2_grpc, membership_pb2
 
+
+class MembershipEventType(Enum):
+    NODE_JOINED : membership_pb2.EventType.NODE_JOINED
+    NODE_SUSPECT : membership_pb2.EventType.NODE_SUSPECT
+    NODE_RECOVERED : membership_pb2.EventType.NODE_RECOVERED
+    NODE_DEAD : membership_pb2.EventType.NODE_DEAD
+    NODE_ALIVE : membership_pb2.EventType.NODE_ALIVE
 
 
 class MembershipServiceImpl(membership_pb2_grpc.MembershipServiceServicer):
@@ -22,6 +31,7 @@ class MembershipServiceImpl(membership_pb2_grpc.MembershipServiceServicer):
         return membership_pb2.NodeList(node_list=node_list)
 
 
+
     def WatchMembership(self, request, context):
         print("[WatchMembership] method called")
         while True:
@@ -29,9 +39,14 @@ class MembershipServiceImpl(membership_pb2_grpc.MembershipServiceServicer):
                 node = self.registry.node_registry.get(node)
                 # Update the node status with a 2-second interval
                 time.sleep(2)
+                # Send an appropriate event type depending on node status
+                event = MembershipEventType.NODE_ALIVE
+                if node.status.DEAD:
+                    event = MembershipEventType.NODE_DEAD
+
                 yield membership_pb2.MembershipEvent(node=membership_pb2.Node(node_id=node.node_id,
                                                      address=node.address),
-                                                     event=membership_pb2.EventType.NODE_JOINED,
+                                                     event=event,
                                                      epoch=self.registry.epoch,
                                                      last_hearth_beat_ms=str(node.last_heartbeat))
 

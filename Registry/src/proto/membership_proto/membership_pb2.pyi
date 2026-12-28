@@ -13,10 +13,12 @@ class EventType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     NODE_SUSPECT: _ClassVar[EventType]
     NODE_RECOVERED: _ClassVar[EventType]
     NODE_DEAD: _ClassVar[EventType]
+    NODE_ALIVE: _ClassVar[EventType]
 NODE_JOINED: EventType
 NODE_SUSPECT: EventType
 NODE_RECOVERED: EventType
 NODE_DEAD: EventType
+NODE_ALIVE: EventType
 
 class NodeRequest(_message.Message):
     __slots__ = ("request",)

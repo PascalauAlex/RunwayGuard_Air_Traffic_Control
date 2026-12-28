@@ -13,12 +13,12 @@ from grpc import RpcError
 from consistent_hashing import ConsistentHashRing
 from dto.request_clearance import ClearanceRequest
 from models.airport import Airport
-from services.assign_airports_service import assign_airports_grpc_server
-from services import assign_airports_service
+from services.assign_airports_service import AssignAirportsService
+
 from services.clearance_service import ClearanceService
 from services.membership_client_service import get_nodes, watch_membership
 from pathlib import Path
-from services.assign_airports_service import assign_airports_grpc_server
+
 
 CURRENT_DIRECTORY = Path(__file__).resolve().parent
 airport_config_files = CURRENT_DIRECTORY / "airports.json"
@@ -56,22 +56,23 @@ async def lifespan(app: FastAPI):
     # This method will act on the consistent hash ring depending on event types
     # fetched from the registry server
     asyncio.create_task(watch_membership(consistent_ring=consistent_hash_ring))
-
+    airports = []
     if consistent_hash_ring.servers:
         # Get available airports from the configuration file
         airports = get_airports_from_config()
         print("AIRPORTS WERE READ FROM FILE...")
-        if not airports:
-            raise Exception("No airports in config file")
+    if not airports:
+        raise Exception("No airports in config file")
 
     # ====================================================================================================
     # ASSIGN AIRPORT TO NODES
-    try:
-      await assign_airports_grpc_server(
-        airports=airports, consistent_ring=consistent_hash_ring
-      )
-    except RpcError as err:
-        print(err)
+    assign_airports_service = AssignAirportsService(airports = airports, consistent_hash_ring = consistent_hash_ring, node_list= node_list)
+    # try:
+    #   await (
+    #     airports=airports, consistent_ring=consistent_hash_ring
+    #   )
+    # except RpcError as err:
+    #     print(err)
 
 
 app = FastAPI(title="Gateway", lifespan=lifespan)

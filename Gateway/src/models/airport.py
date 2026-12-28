@@ -3,6 +3,7 @@ from dto.coordinates import Coordinates
 from models.runway import Runway
 
 class Airport(BaseModel):
+    # TODO : Enforce mandatory attributes
     icao_code : str = ""
     iata_code : str = ""
     name : str = ""

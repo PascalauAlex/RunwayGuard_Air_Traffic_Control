@@ -1,0 +1,31 @@
+service:
+  membership_service:
+    methods:
+      ListNodes:
+        port: 50052
+        server: Registry
+        client: Gateway
+      WatchMembership:
+        port: 50052
+        server: Registry
+        client: Gateway
+
+  registry_service:
+    methods:
+      Register:
+        port: 50051
+        server: Registry
+        client: Tower
+      HearthBeat:
+        port: 50054
+        server: Registry
+        client: Tower
+
+  tower_service:
+    methods:
+      AssignAirports:
+        port: 50055
+        server: Tower
+        client: Gateway
+
+

@@ -1,3 +1,4 @@
+from consistent_hashing import ConsistentHashRing
 from dto.coordinates import Coordinates
 from models.aircraft import Aircraft
 from models.airport import Airport
@@ -41,4 +42,13 @@ def create_airports() -> tuple[Airport,Airport]:
 
 @pytest.fixture
 def create_test_aicraft(create_airports) -> Aircraft:
-    return Aircraft(call_sign="WZZ",manufacturer="Airbus",model="A320",type="Commercial",route=create_airports)
+    return Aircraft(
+        call_sign="WZZ",
+        manufacturer="Airbus",
+        model="A320",
+        type="Commercial",
+        route=create_airports)
+
+@pytest.fixture
+def create_hash_ring() -> ConsistentHashRing:
+    return ConsistentHashRing()

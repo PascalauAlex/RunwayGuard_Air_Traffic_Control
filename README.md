@@ -23,7 +23,7 @@
   <b>a runway never has two active clearances</b>.
 </p>
 
-<p align="center"><i>Distributed Systems course project · BMDC master, FSEGA, Babeș-Bolyai University · Pascalau Alexandru-Marian</i></p>
+<p align="center"><i>Built by Pascalau Alexandru-Marian · Python · gRPC · FastAPI · Docker</i></p>
 
 ---
 
@@ -75,9 +75,9 @@ flowchart LR
 | 🗼 **Tower** ×3 | Owns some airports and is the only one allowed to grant clearances on their runways: lock, lease, fencing token. One image, three containers. | `50061` TowerService |
 | 🌐 **Gateway** | Builds the hash ring from the membership, tells each tower which airports it owns (`AssignAirports`) and forwards every client request to the owner tower, with a 1 s deadline. It decides nothing about runways. | `8000` REST + Swagger |
 
-### 🎓 Course requirements
+### 🧱 Distributed systems building blocks
 
-| Requirement | How RunwayGuard covers it |
+| Building block | How RunwayGuard uses it |
 |---|---|
 | **IPC** | gRPC with all three call styles: unary (clearances), client streaming (heartbeats), server streaming (membership); REST/JSON towards clients |
 | **Concurrency control** | per-runway lock + lease + fencing token inside the tower that owns the runway |

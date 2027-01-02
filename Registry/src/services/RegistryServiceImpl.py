@@ -1,69 +1,39 @@
-import grpc
+import logging
 from time import monotonic
-from models.NodeStatusEnum import NodeStatusEnum
-from proto.registry_service_proto import registry_service_pb2_grpc, registry_service_pb2
+
+import grpc
+
 from models.Registry import Registry
-from models.Node import Node
+from proto.registry_service_proto import registry_service_pb2, registry_service_pb2_grpc
+
+logger = logging.getLogger("registry.towers")
+
 
 class RegistryServiceImpl(registry_service_pb2_grpc.RegistryServiceServicer):
-    """ Implementation of RegistryService,
-            available_methods :
-                Register:
-                     register a new node into node_registry to keep track of all nodes.
-                HearthBeat:
-                    gets a 1-second hearth beat from the node and sets the apropiate status for nodes
-                    witch does not respond in a specified time (2 seconds -> SUSPECT, 5 seconds -> DEAD)
-                    (this approach is really restrictive due to sensitive aviatic domain)
+    """ Implementation of RegistryService (server: Registry, client: Tower).
+            Register:
+                registers a tower (or registers it again) and returns the new epoch.
+            HearthBeat:
+                client stream, one message per second from every tower. Only records the
+                time; the failure detector thread decides SUSPECT / DEAD from the ages.
+                A node the registry does not know (or already declared DEAD) gets NOT_FOUND
+                and must register again.
     """
 
-    def __init__(self, registry : Registry):
+    def __init__(self, registry: Registry):
         self.registry = registry
 
     def Register(self, request, context):
-        node = self.registry.get_node(request.node_id)
-
-        # If already registered and alive -> nothing to do
-        if node is not None and node.status == NodeStatusEnum.ALIVE:
-            print(f"Node {node.node_id} is already registered and ALIVE")
-            return registry_service_pb2.Epoch(epoch_number=self.registry.epoch)
-        if node is not None:
-            print(f"Node {node.node_id} REJOINED (was {node.status})")
-        # Register the node if is not registered
-        self.registry.add_node(
-            Node(node_id=request.node_id,
-                 address=request.address,
-                 status=NodeStatusEnum.ALIVE,
-                 last_heartbeat=monotonic())
-        )
-        return registry_service_pb2.Epoch(epoch_number=self.registry.epoch)
-
+        if not request.node_id or not request.address:
+            context.abort(grpc.StatusCode.INVALID_ARGUMENT, "node_id and address are required")
+        epoch = self.registry.register_node(request.node_id, request.address, monotonic())
+        logger.info("NODE_JOINED           node=%s address=%s epoch=%s", request.node_id, request.address, epoch)
+        return registry_service_pb2.Epoch(epoch_number=epoch)
 
     def HearthBeat(self, request_iterator, context):
         for hb in request_iterator:
-            hb_time = monotonic()
-            elapsed = self.registry.record_heartbeat(node_id=hb.node_id, now=monotonic())
-
-            if elapsed is None:
-                # abort() raises, so the loop stops here
+            if not self.registry.heartbeat(hb.node_id, monotonic()):
+                logger.warning("HEARTBEAT_REJECTED    node=%s (unknown or DEAD, must register again)", hb.node_id)
+                # abort() raises, so the stream ends here
                 context.abort(grpc.StatusCode.NOT_FOUND, f"Node {hb.node_id} is not registered")
-
-            if elapsed > 2.0:
-                print(f"Node {hb.node_id} is suspect elapsed time from last heart beat {elapsed}")
-                self.registry.modify_node_status(node_id=hb.node_id,
-                                                 new_status=NodeStatusEnum.SUSPECT)
-
         return registry_service_pb2.HearthBeatResponse(akn="akn")
-
-
-
-
-    
-
-
-
-
-
-
-
-
-

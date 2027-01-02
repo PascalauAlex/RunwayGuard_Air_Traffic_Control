@@ -1,50 +1,77 @@
-import grpc.aio
+import asyncio
+import logging
+
 from grpc import aio
 
-from consistent_hashing import ConsistentHashRing
-from proto.membership_proto import membership_pb2_grpc, membership_pb2
+from config import GatewayConfig
+from models.node import Node
+from proto.membership_proto import membership_pb2, membership_pb2_grpc
+from services.assign_airports_service import AssignAirportsService
+from services.cluster_state import ClusterState
+
+logger = logging.getLogger("gateway.membership")
 
 
-async def get_nodes(target : str = "localhost:50052"):
-    """ At startup get all nodes that are kept in registry and available """
-    node_list = list()
-    async with aio.insecure_channel(target=target) as channel:
+async def watch_membership(state: ClusterState, assigner: AssignAirportsService, config: GatewayConfig) -> None:
+    """Background task for the whole life of the gateway.
+
+    Opens WatchMembership, builds the membership from the snapshot (until SNAPSHOT_END),
+    then applies every change. After each ring change it pushes the new assignment to
+    the towers. If the registry is unreachable it keeps the last known state (requests
+    are still routed) and reconnects; the new snapshot replaces the old state.
+    """
+    while True:
         try:
-            stub = membership_pb2_grpc.MembershipServiceStub(channel=channel)
-            response = await stub.ListNodes(membership_pb2.NodeRequest(request="GATEWAY_API"))
-            for node in response.node_list:
-                node_list.append(node)
-        except grpc.aio.AioRpcError as e:
-            print("GET NODES ERROR")
-            print(e)
-    return node_list
+            async with aio.insecure_channel(config.membership_address) as channel:
+                stub = membership_pb2_grpc.MembershipServiceStub(channel)
+                stream = stub.WatchMembership(membership_pb2.NodeRequest(request="gateway"))
+                snapshot: list[Node] = []
+                in_snapshot = True
+                async for event in stream:
+                    if in_snapshot:
+                        if event.event == membership_pb2.SNAPSHOT_END:
+                            in_snapshot = False
+                            moved = state.apply_snapshot(snapshot, event.epoch)
+                            logger.info("MEMBERSHIP_SYNCED     epoch=%s members=%s owners=%s",
+                                        state.epoch, sorted(state.members), state.owners)
+                            if moved:
+                                await assigner.push_assignments()
+                        elif event.event in (membership_pb2.NODE_ALIVE, membership_pb2.NODE_SUSPECT):
+                            snapshot.append(Node(
+                                node_id=event.node.node_id, address=event.node.address,
+                                status="ALIVE" if event.event == membership_pb2.NODE_ALIVE else "SUSPECT"))
+                        continue
+                    await _handle_event(state, assigner, event)
+        except aio.AioRpcError as err:
+            logger.warning("REGISTRY_UNREACHABLE  code=%s retry_in=%.1fs", err.code().name, config.reconnect_delay)
+        await asyncio.sleep(config.reconnect_delay)
 
 
-async def watch_membership(consistent_ring : ConsistentHashRing, target : str = "localhost:50052"):
-    """ Continuous stream from server providing events regarding Nodes """
-    async with aio.insecure_channel(target=target) as channel:
-        try:
-            stub = membership_pb2_grpc.MembershipServiceStub(channel=channel)
-            response = stub.WatchMembership(membership_pb2.NodeRequest(request="GATEWAY_API"))
-            async for r in response:
-                print("="*50)
-                print(f"[Node] : {r.node.node_id}|{r.node.address}\n[EventType] : {r.event}\n[Epoch] : {r.epoch}\n[LastHearthBeat] : {r.last_hearth_beat_ms}")
+async def _handle_event(state: ClusterState, assigner: AssignAirportsService,
+                        event: membership_pb2.MembershipEvent) -> None:
+    node_id, address = event.node.node_id, event.node.address
+    name = membership_pb2.EventType.Name(event.event)
 
-                # If the node event is NODE_DEAD, remove the node from the ring
-                # if r.node.event == membership_pb2.EventType.NODE_DEAD:
-                #     consistent_ring.remove_server(server=r.node.node_id)
-                # # If the node event is NODE_RECOVERED, add the new node to the ring
-                # if r.node.event == membership_pb2.EventType.NODE_RECOVERED:
-                #     consistent_ring.add_server(server=r.node.node_id)
+    if event.event == membership_pb2.NODE_JOINED:
+        # The tower may have restarted on the same address: open a fresh channel to it.
+        await assigner.towers.reset(address)
+        moved = state.node_joined(node_id, address, event.epoch)
+    elif event.event == membership_pb2.NODE_DEAD:
+        moved = state.node_dead(node_id, event.epoch)
+    elif event.event == membership_pb2.NODE_SUSPECT:
+        state.node_suspect(node_id)
+        logger.warning("%-21s node=%s last_heartbeat=%sms ago -> its airports answer 503",
+                       name, node_id, event.last_heartbeat_age_ms)
+        return
+    elif event.event == membership_pb2.NODE_RECOVERED:
+        state.node_recovered(node_id)
+        logger.info("%-21s node=%s", name, node_id)
+        return
+    else:
+        return
 
-        except grpc.aio.AioRpcError as e:
-            print("WATCH MEMBERSHIP ERROR")
-            print(e.code(), e.details())
-
-
-
-
-
-
-
-
+    logger.info("RING_CHANGED          %s node=%s epoch=%s moved=%s (%s of %s airports) owners=%s",
+                name, node_id, state.epoch, moved, len(moved), len(state.airports), state.owners)
+    # Always resend after JOINED/DEAD: a tower that registered again may have restarted
+    # and lost its airports, even when no airport changed owner.
+    await assigner.push_assignments()

@@ -26,7 +26,9 @@ if _version_not_supported:
 
 
 class TowerServiceStub:
-    """Missing associated documentation comment in .proto file."""
+    """Server: Tower. Client: Gateway.
+    The same file must exist, identical, in Tower/src/proto and Gateway/src/proto.
+    """
 
     def __init__(self, channel):
         """Constructor.
@@ -35,19 +37,67 @@ class TowerServiceStub:
             channel: A grpc.Channel.
         """
         self.AssignAirports = channel.unary_unary(
-                '/TowerService/AssignAirports',
-                request_serializer=proto_dot_tower__proto_dot_tower__service__pb2.AirportList.SerializeToString,
-                response_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.AssignAirportsConfirmation.FromString,
+                '/runwayguard.TowerService/AssignAirports',
+                request_serializer=proto_dot_tower__proto_dot_tower__service__pb2.AssignAirportsRequest.SerializeToString,
+                response_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.AssignAirportsResponse.FromString,
+                _registered_method=True)
+        self.RequestClearance = channel.unary_unary(
+                '/runwayguard.TowerService/RequestClearance',
+                request_serializer=proto_dot_tower__proto_dot_tower__service__pb2.ClearanceRequest.SerializeToString,
+                response_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.ClearanceResponse.FromString,
+                _registered_method=True)
+        self.EnterRunway = channel.unary_unary(
+                '/runwayguard.TowerService/EnterRunway',
+                request_serializer=proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionRequest.SerializeToString,
+                response_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionResponse.FromString,
+                _registered_method=True)
+        self.ReleaseRunway = channel.unary_unary(
+                '/runwayguard.TowerService/ReleaseRunway',
+                request_serializer=proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionRequest.SerializeToString,
+                response_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionResponse.FromString,
+                _registered_method=True)
+        self.GetRunways = channel.unary_unary(
+                '/runwayguard.TowerService/GetRunways',
+                request_serializer=proto_dot_tower__proto_dot_tower__service__pb2.GetRunwaysRequest.SerializeToString,
+                response_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.GetRunwaysResponse.FromString,
                 _registered_method=True)
 
 
 class TowerServiceServicer:
-    """Missing associated documentation comment in .proto file."""
+    """Server: Tower. Client: Gateway.
+    The same file must exist, identical, in Tower/src/proto and Gateway/src/proto.
+    """
 
     def AssignAirports(self, request, context):
-        """rpc RequestClearance () returns ();
-        rpc EnterRunway () returns ();
-        rpc ReleaseRunway () returns ();
+        """Which airports this tower owns in `epoch`. Older epochs are ignored.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def RequestClearance(self, request, context):
+        """Ask for a runway: lock + lease, answers with a fencing token.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def EnterRunway(self, request, context):
+        """The aircraft is physically on the runway (renews the lease). Needs the current token.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ReleaseRunway(self, request, context):
+        """Runway vacated. Needs the current token.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def GetRunways(self, request, context):
+        """State of every runway owned by this tower (debugging / demo).
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -58,19 +108,41 @@ def add_TowerServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
             'AssignAirports': grpc.unary_unary_rpc_method_handler(
                     servicer.AssignAirports,
-                    request_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.AirportList.FromString,
-                    response_serializer=proto_dot_tower__proto_dot_tower__service__pb2.AssignAirportsConfirmation.SerializeToString,
+                    request_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.AssignAirportsRequest.FromString,
+                    response_serializer=proto_dot_tower__proto_dot_tower__service__pb2.AssignAirportsResponse.SerializeToString,
+            ),
+            'RequestClearance': grpc.unary_unary_rpc_method_handler(
+                    servicer.RequestClearance,
+                    request_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.ClearanceRequest.FromString,
+                    response_serializer=proto_dot_tower__proto_dot_tower__service__pb2.ClearanceResponse.SerializeToString,
+            ),
+            'EnterRunway': grpc.unary_unary_rpc_method_handler(
+                    servicer.EnterRunway,
+                    request_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionRequest.FromString,
+                    response_serializer=proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionResponse.SerializeToString,
+            ),
+            'ReleaseRunway': grpc.unary_unary_rpc_method_handler(
+                    servicer.ReleaseRunway,
+                    request_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionRequest.FromString,
+                    response_serializer=proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionResponse.SerializeToString,
+            ),
+            'GetRunways': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetRunways,
+                    request_deserializer=proto_dot_tower__proto_dot_tower__service__pb2.GetRunwaysRequest.FromString,
+                    response_serializer=proto_dot_tower__proto_dot_tower__service__pb2.GetRunwaysResponse.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
-            'TowerService', rpc_method_handlers)
+            'runwayguard.TowerService', rpc_method_handlers)
     server.add_generic_rpc_handlers((generic_handler,))
-    server.add_registered_method_handlers('TowerService', rpc_method_handlers)
+    server.add_registered_method_handlers('runwayguard.TowerService', rpc_method_handlers)
 
 
  # This class is part of an EXPERIMENTAL API.
 class TowerService:
-    """Missing associated documentation comment in .proto file."""
+    """Server: Tower. Client: Gateway.
+    The same file must exist, identical, in Tower/src/proto and Gateway/src/proto.
+    """
 
     @staticmethod
     def AssignAirports(request,
@@ -86,9 +158,117 @@ class TowerService:
         return grpc.experimental.unary_unary(
             request,
             target,
-            '/TowerService/AssignAirports',
-            proto_dot_tower__proto_dot_tower__service__pb2.AirportList.SerializeToString,
-            proto_dot_tower__proto_dot_tower__service__pb2.AssignAirportsConfirmation.FromString,
+            '/runwayguard.TowerService/AssignAirports',
+            proto_dot_tower__proto_dot_tower__service__pb2.AssignAirportsRequest.SerializeToString,
+            proto_dot_tower__proto_dot_tower__service__pb2.AssignAirportsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RequestClearance(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/runwayguard.TowerService/RequestClearance',
+            proto_dot_tower__proto_dot_tower__service__pb2.ClearanceRequest.SerializeToString,
+            proto_dot_tower__proto_dot_tower__service__pb2.ClearanceResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def EnterRunway(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/runwayguard.TowerService/EnterRunway',
+            proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionRequest.SerializeToString,
+            proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ReleaseRunway(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/runwayguard.TowerService/ReleaseRunway',
+            proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionRequest.SerializeToString,
+            proto_dot_tower__proto_dot_tower__service__pb2.RunwayActionResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetRunways(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/runwayguard.TowerService/GetRunways',
+            proto_dot_tower__proto_dot_tower__service__pb2.GetRunwaysRequest.SerializeToString,
+            proto_dot_tower__proto_dot_tower__service__pb2.GetRunwaysResponse.FromString,
             options,
             channel_credentials,
             insecure,

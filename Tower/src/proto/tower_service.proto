@@ -1,19 +1,30 @@
 syntax = "proto3";
+package runwayguard;
 
+// Server: Tower. Client: Gateway.
+// The same file must exist, identical, in Tower/src/proto and Gateway/src/proto.
 service TowerService {
-  rpc AssignAirports (AirportList) returns (AssignAirportsConfirmation);
-//  rpc RequestClearance () returns ();
-//  rpc EnterRunway () returns ();
-//  rpc ReleaseRunway () returns ();
+  // Which airports this tower owns in `epoch`. Older epochs are ignored.
+  rpc AssignAirports (AssignAirportsRequest) returns (AssignAirportsResponse);
+  // Ask for a runway: lock + lease, answers with a fencing token.
+  rpc RequestClearance (ClearanceRequest) returns (ClearanceResponse);
+  // The aircraft is physically on the runway (renews the lease). Needs the current token.
+  rpc EnterRunway (RunwayActionRequest) returns (RunwayActionResponse);
+  // Runway vacated. Needs the current token.
+  rpc ReleaseRunway (RunwayActionRequest) returns (RunwayActionResponse);
+  // State of every runway owned by this tower (debugging / demo).
+  rpc GetRunways (GetRunwaysRequest) returns (GetRunwaysResponse);
 }
 
+// ------------------------------------------------------------------ Airports
+
 message Coordinates {
-  float latitude = 1;
-  float longitude = 2;
+  double latitude = 1;
+  double longitude = 2;
 }
 
 message Runway {
-  string name = 1;
+  string name = 1;     // physical runway, both ends, e.g. "08R/26L"
   string surface = 2;
 }
 
@@ -24,16 +35,110 @@ message Airport {
   string serves = 4;
   string location = 5;
   Coordinates coordinates = 6;
-  float elevation_ft = 7;
+  double elevation_ft = 7;
   repeated Runway runways = 8;
 }
 
-
-message AirportList {
-  string node_id = 1;
-  repeated Airport airport_list = 2;
+message AssignAirportsRequest {
+  int64 epoch = 1;
+  string node_id = 2;            // the tower this assignment is meant for
+  repeated Airport airports = 3;
 }
 
-message AssignAirportsConfirmation {
-  string akn = 1;
+message AssignAirportsResponse {
+  bool applied = 1;              // false when the epoch was older than the tower's
+  int64 current_epoch = 2;
+}
+
+// ------------------------------------------------------------------ Clearance
+
+// Fencing token, compared by epoch first, then by counter.
+message Token {
+  int64 epoch = 1;
+  int64 counter = 2;
+}
+
+// Enum values share the package scope, so they carry a prefix.
+enum ClearanceType {
+  CLEARANCE_TYPE_UNSPECIFIED = 0;
+  TAKEOFF = 1;
+  LANDING = 2;
+}
+
+enum ClearanceStatus {
+  CLEARANCE_STATUS_UNSPECIFIED = 0;
+  CLEARANCE_GRANTED = 1;
+  CLEARANCE_DENIED = 2;
+  CLEARANCE_NOT_OWNER = 3;
+  CLEARANCE_UNKNOWN_RUNWAY = 4;
+}
+
+message ClearanceRequest {
+  string airport = 1;            // ICAO code
+  string runway = 2;
+  string callsign = 3;
+  ClearanceType type = 4;
+}
+
+message ClearanceResponse {
+  ClearanceStatus status = 1;
+  Token token = 2;               // only when GRANTED
+  string holder = 3;             // who holds the runway (GRANTED / DENIED)
+  int64 lease_remaining_ms = 4;
+  string reason = 5;             // e.g. "OCCUPIED"
+  string node_id = 6;            // tower that answered
+  int64 epoch = 7;               // tower epoch when it answered
+}
+
+enum RunwayActionStatus {
+  RUNWAY_ACTION_STATUS_UNSPECIFIED = 0;
+  ACTION_OK = 1;
+  ACTION_STALE_TOKEN = 2;
+  ACTION_INVALID_TOKEN = 3;
+  ACTION_NOT_HOLDER = 4;
+  ACTION_NO_ACTIVE_CLEARANCE = 5;
+  ACTION_NOT_OWNER = 6;
+  ACTION_UNKNOWN_RUNWAY = 7;
+}
+
+message RunwayActionRequest {
+  string airport = 1;
+  string runway = 2;
+  string callsign = 3;
+  Token token = 4;
+}
+
+message RunwayActionResponse {
+  RunwayActionStatus status = 1;
+  Token current_token = 2;
+  string holder = 3;
+  int64 lease_remaining_ms = 4;
+  string node_id = 5;
+  int64 epoch = 6;
+}
+
+// ------------------------------------------------------------------ Runway state
+
+enum RunwayStatus {
+  RUNWAY_STATUS_UNSPECIFIED = 0;
+  RUNWAY_FREE = 1;
+  RUNWAY_CLEARED = 2;
+  RUNWAY_ON_RUNWAY = 3;
+}
+
+message GetRunwaysRequest {}
+
+message RunwayState {
+  string airport = 1;
+  string runway = 2;
+  RunwayStatus status = 3;
+  string holder = 4;
+  Token token = 5;               // last issued token, if any
+  int64 lease_remaining_ms = 6;
+}
+
+message GetRunwaysResponse {
+  string node_id = 1;
+  int64 epoch = 2;
+  repeated RunwayState runways = 3;
 }

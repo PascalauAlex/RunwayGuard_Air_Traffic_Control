@@ -243,7 +243,7 @@ class ClearanceManager:
                     "runway": runway.name,
                     "status": (runway.status if active else RunwayStatus.FREE).name,
                     "holder": runway.holder if active else None,
-                    "token": str(runway.token) if runway.token else None,
+                    "token": runway.token,
                     "lease_remaining_ms": runway.lease_remaining_ms(now) if active else 0,
                 })
         return states

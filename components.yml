@@ -1,15 +1,15 @@
+# Processes and the ports they listen on.
+# local  = running each process yourself (uv run ...), all on localhost
+# docker = docker compose (only the gateway is published on the host)
 components:
   gateway:
-    port : 8000
-
+    http: 8000                      # REST + Swagger UI (/docs)
   registry:
-    port: 8001
-
-  tower_1:
-    port: 8002
-
-  tower_2:
-    port: 8003
-
-  tower_3:
-    port: 80004
+    registry_service: 50051         # RegistryService  (towers)
+    membership_service: 50052       # MembershipService (gateway)
+  tower-1:
+    tower_service: { local: 50061, docker: "tower-1:50061" }
+  tower-2:
+    tower_service: { local: 50062, docker: "tower-2:50061" }
+  tower-3:
+    tower_service: { local: 50063, docker: "tower-3:50061" }

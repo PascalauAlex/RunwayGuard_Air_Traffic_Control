@@ -1,0 +1,64 @@
+# RunwayGuard: 1 registry, 3 towers, 1 gateway.
+#
+#   docker compose up --build          start everything (logs of all services)
+#   docker compose kill tower-1        crash a tower (SIGKILL, no clean shutdown)
+#   docker compose start tower-1       bring it back (it registers again -> NODE_JOINED)
+#   docker compose down                stop and remove everything
+#
+# Only the gateway is published on the host (http://localhost:8000/docs).
+# Inside the compose network services find each other by name (registry, tower-1, ...).
+
+x-tower: &tower
+  build: ./Tower
+  image: runwayguard-tower
+  depends_on:
+    - registry
+  environment: &tower-env
+    REGISTRY_ADDRESS: registry:50051
+    LEASE_SECONDS: "10"
+    HEARTBEAT_INTERVAL: "1.0"
+    EXPIRY_CHECK_INTERVAL: "0.2"
+
+services:
+  registry:
+    build: ./Registry
+    image: runwayguard-registry
+    environment:
+      REGISTRY_PORT: "50051"
+      MEMBERSHIP_PORT: "50052"
+      SUSPECT_AFTER: "2.0"
+      DEAD_AFTER: "4.0"
+      FAILURE_CHECK_INTERVAL: "0.5"
+
+  tower-1:
+    <<: *tower
+    environment:
+      <<: *tower-env
+      NODE_ID: tower-1
+      ADVERTISED_ADDRESS: tower-1:50061
+
+  tower-2:
+    <<: *tower
+    environment:
+      <<: *tower-env
+      NODE_ID: tower-2
+      ADVERTISED_ADDRESS: tower-2:50061
+
+  tower-3:
+    <<: *tower
+    environment:
+      <<: *tower-env
+      NODE_ID: tower-3
+      ADVERTISED_ADDRESS: tower-3:50061
+
+  gateway:
+    build: ./Gateway
+    image: runwayguard-gateway
+    depends_on:
+      - registry
+    environment:
+      MEMBERSHIP_ADDRESS: registry:50052
+      RPC_TIMEOUT: "1.0"
+      VIRTUAL_NODES: "16"
+    ports:
+      - "8000:8000"

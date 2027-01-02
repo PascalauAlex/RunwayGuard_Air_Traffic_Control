@@ -13,6 +13,8 @@
   <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white">
   <img alt="uv" src="https://img.shields.io/badge/uv-managed-DE5FE9?style=for-the-badge&logo=uv&logoColor=white">
   <img alt="pytest" src="https://img.shields.io/badge/pytest-52_tests-0A9EDC?style=for-the-badge&logo=pytest&logoColor=white">
+  <br>
+  <a href="https://github.com/PascalauAlex/RunwayGuard_Air_Traffic_Control/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/PascalauAlex/RunwayGuard_Air_Traffic_Control/actions/workflows/tests.yml/badge.svg"></a>
 </p>
 
 <h3 align="center">✈️ One runway, one clearance. Always. ✈️</h3>
@@ -365,6 +367,10 @@ For the failure scenario locally, stop a tower with Ctrl+C (or `kill -9`) and st
 ---
 
 ## 🧪 Tests
+
+🤖 **GitHub Actions** runs everything on every push (`.github/workflows/tests.yml`): the three test
+suites in parallel, then an end-to-end job that builds the Docker images, starts the system with
+`docker compose` and runs the 3 demo scenarios.
 
 ```bash
 cd Tower && uv run pytest       # 21 tests

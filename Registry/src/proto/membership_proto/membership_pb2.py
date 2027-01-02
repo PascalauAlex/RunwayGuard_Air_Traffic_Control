@@ -24,23 +24,23 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\'proto/membership_proto/membership.proto\x12\nmembership\"\x1e\n\x0bNodeRequest\x12\x0f\n\x07request\x18\x01 \x01(\t\"(\n\x04Node\x12\x0f\n\x07node_id\x18\x01 \x01(\t\x12\x0f\n\x07\x61\x64\x64ress\x18\x02 \x01(\t\"/\n\x08NodeList\x12#\n\tnode_list\x18\x01 \x03(\x0b\x32\x10.membership.Node\"\xa0\x01\n\x0fMembershipEvent\x12\x1e\n\x04node\x18\x01 \x01(\x0b\x32\x10.membership.Node\x12$\n\x05\x65vent\x18\x02 \x01(\x0e\x32\x15.membership.EventType\x12\r\n\x05\x65poch\x18\x03 \x01(\x05\x12 \n\x13last_hearth_beat_ms\x18\x04 \x01(\tH\x00\x88\x01\x01\x42\x16\n\x14_last_hearth_beat_ms*a\n\tEventType\x12\x0f\n\x0bNODE_JOINED\x10\x00\x12\x10\n\x0cNODE_SUSPECT\x10\x01\x12\x12\n\x0eNODE_RECOVERED\x10\x02\x12\r\n\tNODE_DEAD\x10\x03\x12\x0e\n\nNODE_ALIVE\x10\x04\x32\x9a\x01\n\x11MembershipService\x12:\n\tListNodes\x12\x17.membership.NodeRequest\x1a\x14.membership.NodeList\x12I\n\x0fWatchMembership\x12\x17.membership.NodeRequest\x1a\x1b.membership.MembershipEvent0\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\'proto/membership_proto/membership.proto\x12\nmembership\"\x1e\n\x0bNodeRequest\x12\x0f\n\x07request\x18\x01 \x01(\t\"(\n\x04Node\x12\x0f\n\x07node_id\x18\x01 \x01(\t\x12\x0f\n\x07\x61\x64\x64ress\x18\x02 \x01(\t\">\n\x08NodeList\x12#\n\tnode_list\x18\x01 \x03(\x0b\x32\x10.membership.Node\x12\r\n\x05\x65poch\x18\x02 \x01(\x03\"\x85\x01\n\x0fMembershipEvent\x12\x1e\n\x04node\x18\x01 \x01(\x0b\x32\x10.membership.Node\x12$\n\x05\x65vent\x18\x02 \x01(\x0e\x32\x15.membership.EventType\x12\r\n\x05\x65poch\x18\x03 \x01(\x03\x12\x1d\n\x15last_heartbeat_age_ms\x18\x04 \x01(\x03*\x8f\x01\n\tEventType\x12\x1a\n\x16\x45VENT_TYPE_UNSPECIFIED\x10\x00\x12\x0f\n\x0bNODE_JOINED\x10\x01\x12\x10\n\x0cNODE_SUSPECT\x10\x02\x12\x12\n\x0eNODE_RECOVERED\x10\x03\x12\r\n\tNODE_DEAD\x10\x04\x12\x0e\n\nNODE_ALIVE\x10\x05\x12\x10\n\x0cSNAPSHOT_END\x10\x06\x32\x9a\x01\n\x11MembershipService\x12:\n\tListNodes\x12\x17.membership.NodeRequest\x1a\x14.membership.NodeList\x12I\n\x0fWatchMembership\x12\x17.membership.NodeRequest\x1a\x1b.membership.MembershipEvent0\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'proto.membership_proto.membership_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_EVENTTYPE']._serialized_start=341
-  _globals['_EVENTTYPE']._serialized_end=438
+  _globals['_EVENTTYPE']._serialized_start=330
+  _globals['_EVENTTYPE']._serialized_end=473
   _globals['_NODEREQUEST']._serialized_start=55
   _globals['_NODEREQUEST']._serialized_end=85
   _globals['_NODE']._serialized_start=87
   _globals['_NODE']._serialized_end=127
   _globals['_NODELIST']._serialized_start=129
-  _globals['_NODELIST']._serialized_end=176
-  _globals['_MEMBERSHIPEVENT']._serialized_start=179
-  _globals['_MEMBERSHIPEVENT']._serialized_end=339
-  _globals['_MEMBERSHIPSERVICE']._serialized_start=441
-  _globals['_MEMBERSHIPSERVICE']._serialized_end=595
+  _globals['_NODELIST']._serialized_end=191
+  _globals['_MEMBERSHIPEVENT']._serialized_start=194
+  _globals['_MEMBERSHIPEVENT']._serialized_end=327
+  _globals['_MEMBERSHIPSERVICE']._serialized_start=476
+  _globals['_MEMBERSHIPSERVICE']._serialized_end=630
 # @@protoc_insertion_point(module_scope)

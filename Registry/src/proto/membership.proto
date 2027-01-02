@@ -1,37 +1,43 @@
 syntax = "proto3";
 package membership;
 
-
+// Server: Registry. Client: Gateway.
+// The same file must exist, identical, in Registry/src/proto and Gateway/src/proto.
 service MembershipService {
-  rpc ListNodes (NodeRequest) returns (NodeList); // Client ( Gateway ) - Server ( Registry )
-  rpc WatchMembership (NodeRequest) returns (stream MembershipEvent);  // Client ( Gateway ) - Server ( Registry )
+  // Current members (ALIVE and SUSPECT nodes) and the current epoch.
+  rpc ListNodes (NodeRequest) returns (NodeList);
+  // Stream: first the current state of every member, then SNAPSHOT_END,
+  // then one event for every change, for as long as the client stays connected.
+  rpc WatchMembership (NodeRequest) returns (stream MembershipEvent);
 }
 
 message NodeRequest {
-  string request = 1;
+  string request = 1;   // client name, used only for logs
 }
 
 message Node {
-   string node_id = 1;
-   string address = 2;
+  string node_id = 1;
+  string address = 2;
 }
-
 
 message NodeList {
   repeated Node node_list = 1;
+  int64 epoch = 2;
 }
 
 enum EventType {
-  NODE_JOINED = 0;
-  NODE_SUSPECT = 1;
-  NODE_RECOVERED = 2;
-  NODE_DEAD = 3;
-  NODE_ALIVE = 4;
+  EVENT_TYPE_UNSPECIFIED = 0;
+  NODE_JOINED = 1;      // registered (or registered again); epoch + 1
+  NODE_SUSPECT = 2;     // no heartbeat for more than 2 s; epoch unchanged
+  NODE_RECOVERED = 3;   // heartbeat again while SUSPECT; epoch unchanged
+  NODE_DEAD = 4;        // no heartbeat for more than 4 s; epoch + 1
+  NODE_ALIVE = 5;       // snapshot only: this node is a member and ALIVE
+  SNAPSHOT_END = 6;     // snapshot only: all current members were sent
 }
 
 message MembershipEvent {
-  Node node = 1;
+  Node node = 1;                   // empty for SNAPSHOT_END
   EventType event = 2;
-  int32 epoch = 3;
-  optional string last_hearth_beat_ms = 4;
+  int64 epoch = 3;                 // registry epoch after this event
+  int64 last_heartbeat_age_ms = 4; // how long since the node's last heartbeat
 }

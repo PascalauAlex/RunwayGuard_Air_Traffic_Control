@@ -26,7 +26,9 @@ if _version_not_supported:
 
 
 class MembershipServiceStub:
-    """Missing associated documentation comment in .proto file."""
+    """Server: Registry. Client: Gateway.
+    The same file must exist, identical, in Registry/src/proto and Gateway/src/proto.
+    """
 
     def __init__(self, channel):
         """Constructor.
@@ -47,17 +49,20 @@ class MembershipServiceStub:
 
 
 class MembershipServiceServicer:
-    """Missing associated documentation comment in .proto file."""
+    """Server: Registry. Client: Gateway.
+    The same file must exist, identical, in Registry/src/proto and Gateway/src/proto.
+    """
 
     def ListNodes(self, request, context):
-        """Client ( Gateway ) - Server ( Registry )
+        """Current members (ALIVE and SUSPECT nodes) and the current epoch.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
     def WatchMembership(self, request, context):
-        """Client ( Gateway ) - Server ( Registry )
+        """Stream: first the current state of every member, then SNAPSHOT_END,
+        then one event for every change, for as long as the client stays connected.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -85,7 +90,9 @@ def add_MembershipServiceServicer_to_server(servicer, server):
 
  # This class is part of an EXPERIMENTAL API.
 class MembershipService:
-    """Missing associated documentation comment in .proto file."""
+    """Server: Registry. Client: Gateway.
+    The same file must exist, identical, in Registry/src/proto and Gateway/src/proto.
+    """
 
     @staticmethod
     def ListNodes(request,
